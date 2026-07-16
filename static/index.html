@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>股票市值小工具</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div id="auth-screen" class="auth-screen" hidden>
+    <div class="auth-card">
+      <p class="auth-brand" data-i18n="pageTitle">股票市值小工具</p>
+      <h1 class="auth-headline" data-i18n="authHeadline">Sign in to open your portfolio</h1>
+      <p class="auth-sub" data-i18n="authSub">Your holdings stay private to your Google account. New users start with a blank sheet.</p>
+
+      <div class="auth-lang no-print" role="group" aria-label="Language">
+        <button type="button" class="lang-btn is-active" data-lang="zh" id="auth-lang-zh">中文</button>
+        <button type="button" class="lang-btn" data-lang="en" id="auth-lang-en">English</button>
+      </div>
+
+      <button type="button" class="btn btn-google" id="btn-google-signin" disabled>
+        <svg class="google-icon" viewBox="0 0 48 48" aria-hidden="true" width="18" height="18">
+          <path fill="#FFC107" d="M43.6 20.1H42V20H24v8h11.3C33.7 32.7 29.3 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.1 8 3l5.7-5.7C34.2 6.1 29.4 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.7-.4-3.9z"/>
+          <path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 16.1 19 13 24 13c3.1 0 5.8 1.1 8 3l5.7-5.7C34.2 6.1 29.4 4 24 4 16.3 4 9.6 8.3 6.3 14.7z"/>
+          <path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.3 35.4 26.8 36 24 36c-5.3 0-9.7-3.3-11.3-7.9l-6.5 5C9.5 39.6 16.2 44 24 44z"/>
+          <path fill="#1976D2" d="M43.6 20.1H42V20H24v8h11.3c-.7 2-2.1 3.7-3.9 4.9l.1.1 6.2 5.2C39.2 36.3 44 31 44 24c0-1.3-.1-2.7-.4-3.9z"/>
+        </svg>
+        <span data-i18n="signInGoogle">使用 Google 登录</span>
+      </button>
+
+      <p class="auth-status" id="auth-status" role="status"></p>
+      <p class="auth-hint" id="auth-hint" data-i18n="authHintSetup">Add your Firebase web config in firebase-config.js to enable Google Sign-In.</p>
+    </div>
+  </div>
+
+  <div id="app-shell" class="page" hidden>
+    <header class="top-bar">
+      <aside class="global-summary" aria-label="全局汇总">
+        <div class="summary-main">
+          <div class="summary-header">
+            <div class="summary-heading">
+              <h1 class="page-title" data-i18n="pageTitle">股票市值小工具</h1>
+              <p class="today-date" id="today-date"></p>
+            </div>
+            <div class="summary-actions no-print">
+              <div class="user-chip" id="user-chip" hidden>
+                <img id="user-avatar" class="user-avatar" alt="" width="28" height="28" />
+                <span id="user-name" class="user-name"></span>
+                <button type="button" class="btn btn-ghost btn-sm" id="btn-signout" data-i18n="signOut">退出</button>
+              </div>
+              <div class="lang-switch" role="group" aria-label="Language">
+                <button type="button" class="lang-btn is-active" data-lang="zh" id="btn-lang-zh">中文</button>
+                <button type="button" class="lang-btn" data-lang="en" id="btn-lang-en">English</button>
+              </div>
+              <button type="button" class="btn btn-ghost" id="btn-print" data-i18n="print">打印</button>
+            </div>
+          </div>
+
+          <div class="summary-metrics">
+            <div class="summary-item">
+              <span class="summary-label" data-i18n="totalCash">总计现金</span>
+              <span class="summary-value" id="total-cash">$0.00</span>
+            </div>
+            <div class="summary-item">
+              <span class="summary-label" data-i18n="totalEquity">总计股票市值</span>
+              <span class="summary-value" id="total-equity">$0.00</span>
+            </div>
+            <div class="summary-item summary-item--accent">
+              <span class="summary-label" data-i18n="totalAssets">总计今日总资产</span>
+              <span class="summary-value" id="total-assets">$0.00</span>
+            </div>
+          </div>
+
+          <div class="summary-toolbar no-print">
+            <button type="button" class="btn btn-primary" id="btn-update-prices" data-i18n="updatePrices">更新今日单价</button>
+            <button type="button" class="btn btn-ghost" id="btn-save" data-i18n="save">保存</button>
+            <button type="button" class="btn btn-ghost" id="btn-import-local" data-i18n="importLocal" hidden>导入本地数据</button>
+            <button type="button" class="btn btn-ghost" id="btn-add-account" data-i18n="addAccount">+ 添加账户</button>
+            <span class="status" id="status" role="status"></span>
+          </div>
+          <p class="close-date-note" id="close-date-note" hidden></p>
+        </div>
+
+        <div class="summary-chart">
+          <canvas id="asset-pie" width="288" height="288" aria-label="Portfolio allocation"></canvas>
+          <div class="pie-legend" id="pie-legend"></div>
+        </div>
+      </aside>
+    </header>
+
+    <div class="print-banner" aria-hidden="true">
+      <strong data-i18n="printTitle">账户总览</strong>
+      <span id="print-date"></span>
+    </div>
+
+    <main id="accounts" class="accounts"></main>
+  </div>
+
+  <template id="tpl-account">
+    <section class="account">
+      <div class="account-head">
+        <input class="account-name" type="text" data-i18n-placeholder="accountNamePlaceholder" placeholder="点击输入账户名称" maxlength="40" />
+        <button type="button" class="btn btn-danger btn-sm btn-remove-account no-print" data-i18n="removeAccount" title="删除账户">删除账户</button>
+      </div>
+      <div class="table-wrap">
+        <table class="holdings">
+          <colgroup>
+            <col class="col-sym" />
+            <col class="col-buy" />
+            <col class="col-shares" />
+            <col class="col-price" />
+            <col class="col-value" />
+            <col class="col-act" />
+          </colgroup>
+          <thead>
+            <tr>
+              <th data-i18n="colSymbol">代码</th>
+              <th data-i18n="colBuyPrice">买入价</th>
+              <th data-i18n="colShares">股数</th>
+              <th data-i18n="colTodayPrice">今日价</th>
+              <th data-i18n="colTodayValue">总价值</th>
+              <th class="col-actions no-print"></th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+      <div class="account-actions no-print">
+        <button type="button" class="btn btn-add-row" data-i18n-title="addRowTitle" title="添加股票（最多10只）">+</button>
+        <span class="row-hint" data-i18n="rowHint">最多 10 只股票</span>
+      </div>
+      <div class="account-footer">
+        <div class="footer-row">
+          <label data-i18n="cash">现金</label>
+          <input class="cash-input" type="number" min="0" step="0.01" value="0" />
+        </div>
+        <div class="footer-row footer-row--total">
+          <span data-i18n="accountTotal">账户总资产</span>
+          <strong class="account-total">$0.00</strong>
+        </div>
+      </div>
+    </section>
+  </template>
+
+  <template id="tpl-row">
+    <tr>
+      <td><input class="sym" type="text" data-i18n-placeholder="symbolPlaceholder" placeholder="例如 AAPL" maxlength="12" autocomplete="off" /></td>
+      <td><input class="buy-price" type="number" min="0" step="0.01" placeholder="0.00" /></td>
+      <td><input class="shares" type="number" min="0" step="any" placeholder="0" /></td>
+      <td class="price-cell">
+        <span class="today-price">—</span>
+      </td>
+      <td class="value-cell"><span class="today-value">—</span></td>
+      <td class="col-actions no-print">
+        <button type="button" class="btn-icon btn-remove-row" data-i18n-title="removeRow" title="删除此行" aria-label="删除此行">×</button>
+      </td>
+    </tr>
+  </template>
+
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+  <script src="firebase-config.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

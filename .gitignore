@@ -1,0 +1,18 @@
+# Local-only data (do not publish personal holdings)
+portfolio.json
+
+# Personal notes / requirements drafts
+stock track 需求.txt
+
+# Firebase / Node
+.firebase/
+firebase-debug.log
+firestore-debug.log
+ui-debug.log
+node_modules/
+
+# Env / Python
+.env
+.env.*
+__pycache__/
+*.pyc
